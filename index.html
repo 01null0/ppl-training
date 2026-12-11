@@ -4,16 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f2f3ed">
-  <meta name="description" content="从推、拉、腿计划开始，自定义每周日程、组次和有氧安排，从动作库挑选 GIF 示范并导出训练清单。">
+  <meta name="description" content="八套可编辑训练方案和 60 个动作 GIF，按器械、训练时间与目标选择，安排每周日程并导出训练清单。">
   <title>三分化训练计划</title>
-  <link rel="stylesheet" href="./styles.css?v=2">
-  <link rel="stylesheet" href="./planner.css?v=2">
-  <script src="./media-pack.js" defer></script>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./planner.css">
+  <link rel="stylesheet" href="./recommendations.css">
+  <script src="./posters-v3.js" defer></script>
   <script src="./plan-data.js" defer></script>
-  <script src="./exercise-library.js" defer></script>
+  <script src="./exercise-library-v3.js" defer></script>
   <script src="./plan-core.js" defer></script>
-  <script src="./plan-export.js" defer></script>
-  <script src="./app.js?v=2" defer></script>
+  <script src="./plan-export-v3.js" defer></script>
+  <script src="./recommended-plans.js" defer></script>
+  <script src="./recommendations-ui.js" defer></script>
+  <script src="./app-v3.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -39,11 +42,19 @@
         <ul class="hero-facts" aria-label="计划概览">
           <li><strong id="fact-days">3</strong> 天 / 周</li>
           <li><strong id="fact-moves">18</strong> 个已安排动作</li>
-          <li><button type="button" class="hero-library" id="browse-library" aria-haspopup="dialog"><strong id="fact-library">36</strong> 个动作可选</button></li>
+          <li><button type="button" class="hero-library" id="browse-library" aria-haspopup="dialog"><strong id="fact-library">60</strong> 个动作可选</button></li>
         </ul>
       </div>
     </section>
     <p class="plan-feedback" id="plan-feedback" role="status" hidden></p>
+
+    <section class="recommendation-entry" aria-labelledby="recommendation-entry-title">
+      <div>
+        <h2 id="recommendation-entry-title">推荐方案</h2>
+        <p>按器械、训练时间和目标挑选计划，再调整适合自己的动作。</p>
+      </div>
+      <button type="button" class="button button-primary" id="browse-recommendations" aria-haspopup="dialog">浏览推荐方案</button>
+    </section>
 
     <section class="training" aria-label="按天查看训练动作">
       <div class="day-tabs" role="tablist" aria-label="训练日" id="day-tabs"></div>
@@ -100,7 +111,7 @@
         <label><input type="radio" name="export-scope" value="day"><span id="export-day-label">当前训练日</span></label>
       </div>
     </fieldset>
-    <p class="form-status" id="export-status" role="alert" hidden></p>
+    <p class="form-status" id="export-status" role="status" hidden></p>
     <div class="export-links">
       <a class="export-link export-link-featured" id="download-zip" download>
         <span class="file-type" aria-hidden="true">ZIP</span>
@@ -122,7 +133,10 @@
       <button type="button" class="close-button" data-close aria-label="关闭计划编辑"><span aria-hidden="true"></span></button>
     </div>
     <div class="editor-body">
-      <h3 class="edit-section-title">每周日程</h3>
+      <div class="editor-week-header">
+        <h3 class="edit-section-title">每周日程</h3>
+        <button type="button" class="button button-soft" id="editor-recommendations" aria-haspopup="dialog">从推荐方案开始</button>
+      </div>
       <div class="week-picker" id="edit-week" role="group" aria-label="选择要编辑的星期"></div>
       <div id="edit-day"></div>
     </div>
@@ -133,6 +147,24 @@
         <button type="button" class="button button-soft" data-close>取消</button>
         <button type="button" class="button button-primary" id="save-plan">保存计划</button>
       </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialog recommendation-dialog" id="recommendation-dialog" aria-labelledby="recommendation-title">
+    <div class="dialog-header">
+      <div>
+        <h2 id="recommendation-title">推荐方案</h2>
+        <p class="dialog-context">选择方案，预览每一天的动作和有氧安排。</p>
+      </div>
+      <button type="button" class="close-button" id="close-recommendations" aria-label="关闭推荐方案"><span aria-hidden="true"></span></button>
+    </div>
+    <div class="recommendation-body">
+      <div class="recommendation-list" id="recommendation-list" role="group" aria-label="选择训练方案"></div>
+      <section id="recommendation-preview" class="recommendation-preview" aria-label="方案预览"></section>
+    </div>
+    <div class="editor-footer recommendation-footer">
+      <p>载入后可继续调整，保存计划后生效。</p>
+      <button type="button" class="button button-primary" id="load-recommendation">载入此方案</button>
     </div>
   </dialog>
 
